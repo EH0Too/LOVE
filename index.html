@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для тебя ❤️</title>
+    <style>
+        /* === ГЛОБАЛЬНЫЙ СТИЛЬ === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #fce4ec; /* нежно-розовый фон */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Карточка сайта */
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 40px 40px 20px 20px;
+            box-shadow: 0 20px 60px rgba(233, 30, 99, 0.3);
+            padding: 30px 25px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Заголовок */
+        h1 {
+            color: #d81b60;
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: #ad1457;
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            opacity: 0.8;
+            border-bottom: 2px dashed #f8bbd0;
+            padding-bottom: 15px;
+        }
+
+        /* === НАВИГАЦИЯ (табы) === */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            background: #f8bbd0;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #880e4f;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.95rem;
+            flex: 1 0 auto;
+            max-width: 160px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn:hover {
+            background: #f48fb1;
+            transform: scale(1.02);
+        }
+
+        .tab-btn.active {
+            background: #d81b60;
+            color: white;
+            box-shadow: 0 6px 15px rgba(216, 27, 96, 0.4);
+        }
+
+        /* === ИГРОВЫЕ ЭКРАНЫ === */
+        .game-screen {
+            display: none;
+            animation: fade 0.5s ease;
+        }
+
+        .game-screen.active {
+            display: block;
+        }
+
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Общий стиль для игр */
+        .game-area {
+            background: #fff5f7;
+            border-radius: 30px;
+            padding: 25px 20px;
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #fce4ec;
+        }
+
+        .game-area h2 {
+            color: #880e4f;
+            margin-bottom: 15px;
+            font-size: 1.7rem;
+        }
+
+        .game-area p {
+            color: #4a2c36;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: #d81b60;
+            border: none;
+            color: white;
+            padding: 12px 35px;
+            border-radius: 60px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 10px rgba(216, 27, 96, 0.3);
+            margin: 8px;
+        }
+
+        button:hover {
+            background: #c2185b;
+            transform: scale(1.03);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* Сообщение любви (появляется после победы) */
+        .love-message {
+            background: #fce4ec;
+            padding: 20px;
+            border-radius: 30px;
+            margin-top: 25px;
+            font-size: 1.5rem;
+            color: #880e4f;
+            border: 3px solid #f48fb1;
+            display: none;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .love-message.show {
+            display: block;
+        }
+
+        /* === ИГРА 1: СЧЁТЧИК ЛЮБВИ === */
+        .heart-counter {
+            font-size: 4rem;
+            margin: 10px 0;
+        }
+        #clickCount {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #d81b60;
+        }
+
+        /* === ИГРА 2: ПАЗЛ (Собери фразу) === */
+        .puzzle-pieces {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 15px 0;
+        }
+        .puzzle-piece {
+            background: #f8bbd0;
+            padding: 15px 22px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4a2c36;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #ad1457;
+            transition: 0.1s;
+            user-select: none;
+        }
+        .puzzle-piece:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+        .puzzle-piece.placed {
+            background: #a5d6a7;
+            box-shadow: 0 4px 0 #2e7d32;
+            cursor: default;
+            opacity: 0.7;
+            transform: translateY(4px);
+        }
+        #puzzleResult {
+            margin-top: 15px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            min-height: 40px;
+        }
+
+        /* === ИГРА 3: ВИКТОРИНА === */
+        .quiz-option {
+            display: block;
+            background: white;
+            border: 2px solid #f8bbd0;
+            padding: 14px 20px;
+            margin: 10px auto;
+            width: 90%;
+            max-width: 350px;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #4a2c36;
+        }
+        .quiz-option:hover {
+            background: #fce4ec;
+            border-color: #d81b60;
+        }
+        .quiz-option.correct {
+            background: #a5d6a7;
+            border-color: #2e7d32;
+        }
+        .quiz-option.wrong {
+            background: #ef9a9a;
+            border-color: #c62828;
+        }
+
+        /* === ИГРА 4: МЕМОРИ (ПАРОЧКИ) === */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 400px;
+            margin: 15px auto;
+        }
+        .memory-card {
+            aspect-ratio: 1 / 1;
+            background: #d81b60;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            cursor: pointer;
+            color: white;
+            box-shadow: 0 6px 0 #880e4f;
+            transition: 0.2s;
+            font-weight: bold;
+        }
+        .memory-card.flipped {
+            background: #fff;
+            color: #d81b60;
+            box-shadow: 0 6px 0 #f8bbd0;
+        }
+        .memory-card.matched {
+            background: #a5d6a7;
+            box-shadow: 0 6px 0 #2e7d32;
+            cursor: default;
+            color: #1b5e20;
+        }
+        #memoryStatus {
+            margin: 15px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        /* Адаптив */
+        @media (max-width: 500px) {
+            h1 { font-size: 1.8rem; }
+            .tab-btn { font-size: 0.8rem; padding: 10px 12px; }
+            .memory-grid { gap: 6px; }
+            .memory-card { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>❤️ Для моей любимой ❤️</h1>
+    <div class="subtitle">4 игры, чтобы сказать тебе главное</div>
+
+    <!-- Табы -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="game1">❤️ Счётчик</button>
+        <button class="tab-btn" data-tab="game2">🧩 Пазл</button>
+        <button class="tab-btn" data-tab="game3">🤔 Викторина</button>
+        <button class="tab-btn" data-tab="game4">🧠 Мемори</button>
+    </div>
+
+    <!-- ====== ИГРА 1 ====== -->
+    <div id="game1" class="game-screen active">
+        <div class="game-area">
+            <h2>❤️ Счётчик поцелуев</h2>
+            <p>Нажимай на сердечко, чтобы показать, как сильно ты меня любишь!</p>
+            <div class="heart-counter" id="heartDisplay">❤️</div>
+            <div style="font-size: 2rem;">× <span id="clickCount">0</span></div>
+            <button id="clickHeartBtn">Коснись ❤️</button>
+            <button id="resetCounterBtn" style="background:#9e9e9e; box-shadow: none;">Сбросить</button>
+
+            <div id="loveMsg1" class="love-message">
+                💕 Ты нажала на сердечко <span id="finalCount">0</span> раз! <br>
+                Столько же раз я говорю тебе: «Я люблю тебя!» 💕
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== ИГРА 2 ====== -->
+    <div id="game2" class="game-screen">
+        <div class="game-area">
+            <h2>🧩 Собери мою фразу</h2>
+            <p>Нажимай на слова в правильном порядке:</p>
+            <div class="puzzle-pieces" id="puzzleContainer">
+                <!-- Слова будут добавлены JS -->
+            </div>
+            <div id="puzzleResult"></div>
+            <button id="resetPuzzleBtn">Перемешать</button>
+
+            <div id="loveMsg2" class="love-message">
+                🥰 «Ты — моя вселенная» — это не просто слова, это правда. 🥰
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== ИГРА 3 ====== -->
+    <div id="game3" class="game-screen">
+        <div class="game-area">
+            <h2>🤔 Самая важная викторина</h2>
+            <p>Выбери правильный ответ:</p>
+            <div id="quizQuestion" style="font-size:1.4rem; font-weight:600; color:#4a2c36; margin-bottom:15px;">
+                Что я чувствую к тебе?
+            </div>
+            <div id="quizOptions">
+                <button class="quiz-option" data-correct="false">Симпатию</button>
+                <button class="quiz-option" data-correct="true">Бесконечную любовь ❤️</button>
+                <button class="quiz-option" data-correct="false">Дружбу</button>
+                <button class="quiz-option" data-correct="false">Равнодушие</button>
+            </div>
+            <div id="quizResult" style="margin-top:15px; font-size:1.2rem;"></div>
+
+            <div id="loveMsg3" class="love-message">
+                🌹 Ты угадала! Моя любовь к тебе сильнее, чем все слова в мире. 🌹
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== ИГРА 4 ====== -->
+    <div id="game4" class="game-screen">
+        <div class="game-area">
+            <h2>🧠 Найди пару (Мемори)</h2>
+            <p>Найди все пары сердечек. Там спрятано признание ❤️</p>
+            <div class="memory-grid" id="memoryGrid"></div>
+            <div id="memoryStatus">Найди все пары!</div>
+            <button id="resetMemoryBtn">Новая игра</button>
+
+            <div id="loveMsg4" class="love-message">
+                💖 Ты нашла все пары! <br>
+                Как ты находишь меня каждый день — я нахожу счастье в тебе. 💖
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // =====================================================
+    //  1. ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+    // =====================================================
+    const tabs = document.querySelectorAll('.tab-btn');
+    const screens = {
+        game1: document.getElementById('game1'),
+        game2: document.getElementById('game2'),
+        game3: document.getElementById('game3'),
+        game4: document.getElementById('game4'),
+    };
+
+    tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+            // убрать активный класс у всех кнопок
+            tabs.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            // скрыть все экраны
+            Object.values(screens).forEach(s => s.classList.remove('active'));
+
+            // показать нужный
+            const tabId = btn.dataset.tab;
+            if (screens[tabId]) screens[tabId].classList.add('active');
+        });
+    });
+
+    // =====================================================
+    //  2. ИГРА 1: СЧЁТЧИК
+    // =====================================================
+    let counter = 0;
+    const clickCountSpan = document.getElementById('clickCount');
+    const heartDisplay = document.getElementById('heartDisplay');
+    const loveMsg1 = document.getElementById('loveMsg1');
+    const finalCountSpan = document.getElementById('finalCount');
+
+    document.getElementById('clickHeartBtn').addEventListener('click', () => {
+        counter++;
+        clickCountSpan.textContent = counter;
+
+        // анимация сердца
+        heartDisplay.style.transform = 'scale(1.3)';
+        setTimeout(() => heartDisplay.style.transform = 'scale(1)', 150);
+
+        // если нажато 10+ раз — показываем сообщение любви
+        if (counter >= 10) {
+            finalCountSpan.textContent = counter;
+            loveMsg1.classList.add('show');
+        }
+    });
+
+    document.getElementById('resetCounterBtn').addEventListener('click', () => {
+        counter = 0;
+        clickCountSpan.textContent = '0';
+        loveMsg1.classList.remove('show');
+        heartDisplay.style.transform = 'scale(1)';
+    });
+
+    // =====================================================
+    //  3. ИГРА 2: ПАЗЛ (СОБЕРИ ФРАЗУ)
+    // =====================================================
+    const puzzleWords = ['Ты', '—', 'моя', 'вселенная'];
+    let puzzleContainer = document.getElementById('puzzleContainer');
+    let puzzleResult = document.getElementById('puzzleResult');
+    const loveMsg2 = document.getElementById('loveMsg2');
+    let selectedPuzzle = [];
+
+    function renderPuzzle() {
+        // перемешиваем массив
+        const shuffled = [...puzzleWords].sort(() => Math.random() - 0.5);
+        puzzleContainer.innerHTML = '';
+        shuffled.forEach(word => {
+            const piece = document.createElement('span');
+            piece.className = 'puzzle-piece';
+            piece.textContent = word;
+            piece.dataset.word = word;
+            piece.addEventListener('click', puzzleClickHandler);
+            puzzleContainer.appendChild(piece);
+        });
+        // сбрасываем результат
+        selectedPuzzle = [];
+        puzzleResult.textContent = '';
+        loveMsg2.classList.remove('show');
+    }
+
+    function puzzleClickHandler(e) {
+        const piece = e.target;
+        // если уже использовано (placed) — игнорируем
+        if (piece.classList.contains('placed')) return;
+
+        // добавляем слово в выбранный порядок
+        selectedPuzzle.push(piece.dataset.word);
+        piece.classList.add('placed');
+
+        // Проверяем, собрали ли все слова
+        if (selectedPuzzle.length === puzzleWords.length) {
+            const userPhrase = selectedPuzzle.join(' ');
+            const correctPhrase = puzzleWords.join(' ');
+            if (userPhrase === correctPhrase) {
+                puzzleResult.innerHTML = '✅ Правильно! Ты собрала фразу!';
+                loveMsg2.classList.add('show');
+            } else {
+                puzzleResult.innerHTML = '❌ Порядок не тот. Попробуй ещё раз (нажми «Перемешать»).';
+                // сбросить "placed" у всех
+                document.querySelectorAll('.puzzle-piece').forEach(p => p.classList.remove('placed'));
+                selectedPuzzle = [];
+            }
+        }
+    }
+
+    document.getElementById('resetPuzzleBtn').addEventListener('click', renderPuzzle);
+    // Инициализация пазла
+    renderPuzzle();
+
+    // =====================================================
+    //  4. ИГРА 3: ВИКТОРИНА
+    // =====================================================
+    const quizOptions = document.querySelectorAll('.quiz-option');
+    const quizResultDiv = document.getElementById('quizResult');
+    const loveMsg3 = document.getElementById('loveMsg3');
+    let quizAnswered = false;
+
+    quizOptions.forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (quizAnswered) return; // не даём отвечать дважды
+
+            const isCorrect = this.dataset.correct === 'true';
+            // блокируем все кнопки
+            quizOptions.forEach(b => b.style.pointerEvents = 'none');
+
+            if (isCorrect) {
+                this.classList.add('correct');
+                quizResultDiv.innerHTML = '❤️❤️❤️ Абсолютно верно! ❤️❤️❤️';
+                loveMsg3.classList.add('show');
+            } else {
+                this.classList.add('wrong');
+                quizResultDiv.innerHTML = '😅 Нет, попробуй ещё раз (обнови страницу)';
+                // разрешаем попробовать снова, снимаем блокировку
+                quizOptions.forEach(b => b.style.pointerEvents = 'auto');
+                setTimeout(() => {
+                    this.classList.remove('wrong');
+                    quizResultDiv.innerHTML = '';
+                }, 800);
+                return;
+            }
+            quizAnswered = true;
+        });
+    });
+
+    // =====================================================
+    //  5. ИГРА 4: МЕМОРИ (ПАРОЧКИ)
+    // =====================================================
+    const memoryGrid = document.getElementById('memoryGrid');
+    const memoryStatus = document.getElementById('memoryStatus');
+    const loveMsg4 = document.getElementById('loveMsg4');
+    let cards = [];
+    let flippedCards = [];
+    let matchedPairs = 0;
+    let lockBoard = false;
+
+    // Эмодзи для пар (8 пар = 16 карт)
+    const emojis = ['❤️', '💕', '💖', '💗', '💘', '💝', '💓', '💟'];
+
+    function initMemory() {
+        const doubled = [...emojis, ...emojis];
+        // перемешиваем
+        for (let i = doubled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [doubled[i], doubled[j]] = [doubled[j], doubled[i]];
+        }
+        cards = doubled;
+        flippedCards = [];
+        matchedPairs = 0;
+        lockBoard = false;
+        memoryStatus.textContent = 'Найди все пары!';
+        loveMsg4.classList.remove('show');
+        renderMemory();
+    }
+
+    function renderMemory() {
+        memoryGrid.innerHTML = '';
+        cards.forEach((emoji, index) => {
+            const card = document.createElement('div');
+            card.className = 'memory-card';
+            card.dataset.index = index;
+            card.dataset.emoji = emoji;
+            card.textContent = '?'; // скрыто
+            card.addEventListener('click', flipCard);
+            memoryGrid.appendChild(card);
+        });
+    }
+
+    function flipCard() {
+        if (lockBoard) return;
+        const card = this;
+        if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+        // Переворачиваем
+        card.textContent = card.dataset.emoji;
+        card.classList.add('flipped');
+        flippedCards.push(card);
+
+        if (flippedCards.length === 2) {
+            lockBoard = true;
+            checkMatch();
+        }
+    }
+
+    function checkMatch() {
+        const [card1, card2] = flippedCards;
+        if (card1.dataset.emoji === card2.dataset.emoji) {
+            // Пара совпала
+            card1.classList.add('matched');
+            card2.classList.add('matched');
+            card1.classList.remove('flipped');
+            card2.classList.remove('flipped');
+            matchedPairs++;
+            flippedCards = [];
+            lockBoard = false;
+            memoryStatus.textContent = `Найдено пар: ${matchedPairs} из ${emojis.length}`;
+
+            if (matchedPairs === emojis.length) {
+                memoryStatus.textContent = '🎉 Ты нашла все пары! 🎉';
+                loveMsg4.classList.add('show');
+            }
+        } else {
+            // Не совпали — переворачиваем обратно
+            setTimeout(() => {
+                card1.textContent = '?';
+                card2.textContent = '?';
+                card1.classList.remove('flipped');
+                card2.classList.remove('flipped');
+                flippedCards = [];
+                lockBoard = false;
+            }, 700);
+        }
+    }
+
+    document.getElementById('resetMemoryBtn').addEventListener('click', initMemory);
+    initMemory();
+
+    // =====================================================
+    //  ДОП. фича: мелодичный фон (по желанию)
+    //  Раскомментируй, если хочешь добавить музыку:
+    //  const audio = new Audio('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3');
+    //  audio.loop = true;
+    //  audio.volume = 0.2;
+    //  document.body.addEventListener('click', () => { audio.play(); }, { once: true });
+    // =====================================================
+
+    console.log('❤️ Сделано с любовью для самой лучшей девушки! ❤️');
+</script>
+
+</body>
+</html>
